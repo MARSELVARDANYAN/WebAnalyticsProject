@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Demo Analytics Full (Colorful)</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: linear-gradient(120deg, #eef2ff, #f0f9ff, #ecfdf5);
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #4f46e5, #3b82f6);
+      color: white;
+      padding: 30px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    section {
+      margin: 25px 0;
+      padding: 25px;
+      border-radius: 14px;
+      background: white;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      transition: 0.25s ease;
+    }
+
+    section:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      color: #334155;
+      margin-bottom: 15px;
+    }
+
+    button {
+      padding: 12px 22px;
+      margin: 5px;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+      transition: 0.25s ease;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    }
+
+    input, select, textarea {
+      padding: 10px;
+      width: 100%;
+      max-width: 350px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      margin-bottom: 10px;
+      font-size: 1rem;
+      transition: 0.2s ease;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+      outline: none;
+    }
+
+    .scroll-box {
+      height: 150px;
+      overflow-y: scroll;
+      border: 1px solid #cbd5e1;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      box-shadow: inset 0 0 8px rgba(0,0,0,0.08);
+    }
+
+    .scroll-box::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .scroll-box::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 4px;
+    }
+
+    #dynamicContainer {
+      background: #e0f2fe;
+      border: 1px solid #7dd3fc;
+      border-radius: 10px;
+      padding: 12px;
+      transition: 0.2s ease;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 style="margin:0; font-size:2rem;">Demo Analytics Playground</h1>
+  <p style="margin-top:8px; opacity:0.9;">Interact with the page to generate events</p>
+</header>
+
+<section>
+  <h2>🟦 Buttons</h2>
+  <button id="btn1">Click Me 1</button>
+  <button id="btn2">Click Me 2</button>
+  <button id="btn3">Click Me 3</button>
+</section>
+
+<section>
+  <h2>📝 Form Inputs</h2>
+  <input type="text" placeholder="Type your name" />
+  <input type="email" placeholder="Email here" />
+  <textarea placeholder="Something..." rows="3"></textarea>
+  <select>
+    <option>Select option</option>
+    <option>One</option>
+    <option>Two</option>
+  </select>
+</section>
+
+<section>
+  <h2>🟩 Scrollable Area</h2>
+  <div class="scroll-box">
+    <p>Scroll me...</p>
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+    <p>Pellentesque blandit lorem non.</p>
+    <p>Scroll more...</p>
+    <p>Bottom.</p>
+  </div>
+</section>
+
+<section>
+  <h2>🟨 Dynamic DOM</h2>
+  <button id="addElement">Add Element</button>
+  <button id="removeElement">Remove Element</button>
+
+  <div id="dynamicContainer">
+    Dynamic elements appear here
+  </div>
+</section>
+
+<!-- <script src="https://cdn.yourdomain.com/tracker/v1/tracker.min.js"></script> -->
+
+<script src="http://localhost:5000/tracker/v1/my_app/tracker.js"></script>
+<script>
+  WebAnalyticsTracker.init({
+    endpoint: "https://server.com/api/track"
+  });
+ 
+  document.getElementById("addElement").onclick = () => {
+    const el = document.createElement("div");
+    el.textContent = "New Element " + Math.floor(Math.random() * 100);
+    el.style.padding = "8px";
+    el.style.marginTop = "6px";
+    el.style.background = "#cffafe";
+    el.style.borderRadius = "8px";
+    document.getElementById("dynamicContainer").appendChild(el);
+  };
+
+  document.getElementById("removeElement").onclick = () => {
+    const box = document.getElementById("dynamicContainer");
+    if (box.lastChild && box.lastChild !== box.firstChild) {
+      box.removeChild(box.lastChild);
+    }
+  };
+</script>
+
+</body>
+</html>

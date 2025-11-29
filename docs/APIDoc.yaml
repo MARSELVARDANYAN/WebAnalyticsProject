@@ -1,0 +1,9 @@
+API Documentation
+
+| Method | Endpoint                    | Description               | Rate Limiter  |
+| ------ | --------------------------- | ------------------------- | ------------- |
+| POST   | /api/sessions/track         | Track user interactions   | trackLimiter  |
+| GET    | /api/sessions               | List sessions             | None          |
+| GET    | /api/sessions/:id           | Get session details       | viewerLimiter |
+| GET    | /api/sessions/:id/replay    | Get session replay events | viewerLimiter |
+| GET    | /tracker/v1/:app/tracker.js | Serve minified tracker.js | None          |

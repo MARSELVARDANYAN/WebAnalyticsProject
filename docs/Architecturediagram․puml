@@ -1,0 +1,117 @@
+                                  ┌─────────────────────────────────────┐
+                                  │          User Browser               │
+                                  │  - Chrome / Firefox / Safari        │
+                                  │  - Loads Your Script                │
+                                  └───────────────┬─────────────────────┘
+                                                  │
+                                                  ▼
+                                  ┌─────────────────────────────────────┐
+                                  │          Tracking Script            │
+                                  │      (tracker.min.js — served       │
+                                  │       from /tracker/v1/{app}/ )     │
+                                  │                                     │
+                                  │  • Event Capture                    │
+                                  │      - Clicks                       │
+                                  │      - Inputs                       │
+                                  │      - Mouse movements              │
+                                  │      - Scroll positions             │
+                                  │      - Navigation                   |         
+                                  |                                     |
+                                  │  • Session Recording                │
+                                  │      - Session ID generation        │
+                                  │      - Session keep-alive           │
+                                  │                                     │
+                                  │  • DOM Recording (rrweb)            │
+                                  │      - Full snapshot                │
+                                  │      - Incremental mutations        │
+                                  │                                     │
+                                  │  • Network Layer                    │
+                                  │      POST /api/track                │
+                                  │      batched event sending          │
+                                  └───────────────┬─────────────────────┘
+                                                  │ (JSON payload)
+                                                  │ (Rate-limited)
+                                                  ▼
+                         ┌────────────────────────────────────────────────────────┐
+                         │                   Backend API (Express.js)             │
+                         │                                                        │
+                         │   Endpoints:                                           │
+                         │    • POST /api/track                                   │
+                         │         - validateTrackPayload middleware              │
+                         │         - trackLimiter (abuse protection)              │
+                         │         - Save event batch                             │
+                         │                                                        │
+                         │    • GET /api/sessions                                 │
+                         │         - List all sessions                            │
+                         │                                                        │
+                         │    • GET /api/sessions/:sessionId                      │
+                         │         - viewerLimiter                                │
+                         │         - Return session metadata                      │
+                         │                                                        │
+                         │    • GET /api/sessions/:sessionId/replay               │
+                         │         - Return rrweb events                          │
+                         │                                                        │
+                         │  Additional Backend Features:                          │
+                         │    • CORS handling (allowed origin → your app)         │
+                         │    • Request validation                                │
+                         │    • Error logging                                     │
+                         │    • Environment config (dev / prod)                   │
+                         │                                                        │
+                         └───────────────────────────────────────────────────────-┘
+                                                     │
+                                                     ▼
+                         ┌────────────────────────────────────────────────────────┐
+                         │                        Database                        │
+                         │                                                        │
+                         │  Tables:                                               │
+                         │    • sessions                                          │
+                         │         - id                                           │
+                         │         - userAgent                                    │
+                         │         - device info                                  │
+                         │         - startTime / endTime                          │
+                         │                                                        │
+                         │    • events                                            │
+                         │         - sessionId                                    │
+                         │         - timestamp                                    │
+                         │         - type (click, scroll, mutation, etc.)         │
+                         │         - payload (DOM patch, coordinates…)            │
+                         │                                                        │
+                         │  Data Flow:                                            │
+                         │    tracking script → API ←→ DB                         │
+                         ----------------------------------------------------------
+                                                    │
+                                                    ▼
+                                ┌──────────────────────────────────────────┐
+                                │              Replay Player UI            │
+                                │          (React + rrweb-player)          │
+                                │                                          │
+                                │  • Session List Page                     │
+                                │      - Fetch GET /sessions               │
+                                │      - Show device, duration, country    │
+                                │                                          │
+                                │  • Session Details Page                  │
+                                │      - Timeline of events                │
+                                │      - Metadata                          │
+                                │                                          │
+                                │  • Replay Viewer                         │
+                                │      - Loads rrweb events                │
+                                │      - Reconstructs DOM                  │
+                                │      - Plays timeline                    │
+                                │      - Speed / pause / skip              │
+                                │                                          │
+                                └──────────────────|───────────────────────┘
+                                                   │
+                                                   ▼
+                                ┌──────────────────────────────────────────┐
+                                │              Bundle Delivery             │
+                                │                                          │
+                                │   • GET /tracker/v1/{app}/tracker.js     │
+                                │   • Serves your minified bundle          │
+                                │   • Headers:                             │
+                                │        - Content-Type: application/js    │
+                                │        - Cache-Control: max-age=3600     │
+                                │        - CORS headers                    │
+                                │                                          │
+                                │   • Versioning & CDN friendly design     │
+                                └──────────────────────────────────────────┘
+
