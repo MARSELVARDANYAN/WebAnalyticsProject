@@ -159,7 +159,8 @@
 <script src="http://localhost:5000/tracker/v1/my_app/tracker.js"></script>
 <script>
   WebAnalyticsTracker.init({
-    endpoint: "https://server.com/api/track"
+    //endpoint: "https://your-server.com/api/sessions/track"
+    endpoint: "http://localhost:5000/api/sessions/track"
   });
  
   document.getElementById("addElement").onclick = () => {

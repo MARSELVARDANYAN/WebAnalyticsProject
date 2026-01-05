@@ -1,11 +1,12 @@
 import { getDeviceInfo, getScreenResolution } from './utils/sessionInfo.js';
 import { updateLastActivity } from './session.js';
+import { config } from './utils/config.js';
 
 const BATCH_SIZE = 10;
 const TIME_WINDOW = 5000;
 const MAX_RETRIES = 3;
 
-const API_URL = "http://localhost:5000/api/sessions/track";
+
 
 let retryCount = 0;
 
@@ -22,7 +23,7 @@ export function sendBatch() {
 
   const batch = queue.splice(0, BATCH_SIZE);
 
-  fetch(API_URL, {
+  fetch(config.endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

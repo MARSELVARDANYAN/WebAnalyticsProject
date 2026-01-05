@@ -1,30 +1,44 @@
-import rateLimit from 'express-rate-limit';
+import rateLimit from "express-rate-limit";
+import { parsePositiveIntEnv } from "../utils/safeHelper.js";
+// TRACKER
+const TRACKER_RATE_LIMIT_WINDOW_MS = parsePositiveIntEnv(
+  "TRACKER_RATE_WINDOW_MS",
+  60 * 1000 // 1 min
+);
 
-const TRACKER_RATE_LIMIT_WINDOW_MS = parseInt(process.env.TRACKER_RATE_WINDOW_MS || "60000", 10); // 1 min
-const TRACKER_RATE_LIMIT_MAX = parseInt(process.env.TRACKER_RATE_MAX || "2000", 10);
+const TRACKER_RATE_LIMIT_MAX = parsePositiveIntEnv("TRACKER_RATE_MAX", 2000);
 
-const VIEWER_RATE_LIMIT_WINDOW_MS = parseInt(process.env.VIEWER_RATE_WINDOW_MS || "60000", 10);
-const VIEWER_RATE_LIMIT_MAX = parseInt(process.env.VIEWER_RATE_MAX || "60", 10);
+// VIEWER
+const VIEWER_RATE_LIMIT_WINDOW_MS = parsePositiveIntEnv(
+  "VIEWER_RATE_WINDOW_MS",
+  60 * 1000 // 1 min
+);
 
-const GLOBAL_RATE_LIMIT_WINDOW_MS = parseInt(process.env.GLOBAL_RATE_WINDOW_MS || "900000", 10); // 15 min
-const GLOBAL_RATE_LIMIT_MAX = parseInt(process.env.GLOBAL_RATE_MAX || "10000", 10);
+const VIEWER_RATE_LIMIT_MAX = parsePositiveIntEnv("VIEWER_RATE_MAX", 60);
+
+// GLOBAL
+const GLOBAL_RATE_LIMIT_WINDOW_MS = parsePositiveIntEnv(
+  "GLOBAL_RATE_WINDOW_MS",
+  15 * 60 * 1000 // 15 min
+);
+
+const GLOBAL_RATE_LIMIT_MAX = parsePositiveIntEnv("GLOBAL_RATE_MAX", 10_000);
 
 export const trackLimiter = rateLimit({
-  windowMs: TRACKER_RATE_LIMIT_WINDOW_MS,         // 1 min
-  max: TRACKER_RATE_LIMIT_MAX,                   // Allow 2000 event per minute
-  standardHeaders: true,       // RateLimit-* headers
+  windowMs: TRACKER_RATE_LIMIT_WINDOW_MS, // 1 min
+  max: TRACKER_RATE_LIMIT_MAX, // Allow 2000 event per minute
+  standardHeaders: true, // RateLimit-* headers
   legacyHeaders: false,
   message: { error: "Too many tracking events" },
 });
 
 export const viewerLimiter = rateLimit({
-  windowMs: VIEWER_RATE_LIMIT_WINDOW_MS,    // 1 min
-  max: VIEWER_RATE_LIMIT_MAX,                // 60 requests per minute
-  standardHeaders: true,  // RateLimit-* headers
+  windowMs: VIEWER_RATE_LIMIT_WINDOW_MS, // 1 min
+  max: VIEWER_RATE_LIMIT_MAX, // 60 requests per minute
+  standardHeaders: true, // RateLimit-* headers
   legacyHeaders: false,
   message: { error: "Too many requests" },
 });
-
 
 export const globalRateLimiter = rateLimit({
   windowMs: GLOBAL_RATE_LIMIT_WINDOW_MS,

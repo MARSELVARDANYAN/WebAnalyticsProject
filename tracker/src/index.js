@@ -1,6 +1,7 @@
 import { initSession, getSessionId } from "./session.js";
 import { sendBatch } from "./transport.js";
 import { startRecorder } from "./recorder/startRecorder.js";
+import { config } from "./utils/config.js";
 
 const MAX_DURATION_MS = 30 * 60 * 1000;
 
@@ -34,7 +35,13 @@ function startRecording() {
 }
 
 const Tracker = {
-  init() {
+  init(options = {}) {
+    if (!options.endpoint) {
+      console.warn("Tracker endpoint is not provided");
+      return;
+    }
+
+    config.endpoint = options.endpoint;
     initSession();
 
     if (document.readyState === "complete" || document.readyState === "interactive") {
